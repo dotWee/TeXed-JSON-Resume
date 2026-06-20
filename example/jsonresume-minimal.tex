@@ -1,0 +1,89 @@
+% jsonresume-minimal.tex
+% Swiss minimalist / ATS-optimized layout: Helvetica sans, black-and-gray only
+% Compile with: lualatex --shell-escape jsonresume-minimal.tex
+
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[
+    top=0.6in,
+    bottom=0.6in,
+    left=0.6in,
+    right=0.6in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{muted}{HTML}{404040}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+\setlist[itemize]{nosep, leftmargin=1.2em, topsep=0.1em, itemsep=0.05em}
+
+% Left-aligned header: name, label, pipe-separated contact
+\newcommand{\jrminimalheader}{%
+    {\LARGE\bfseries\jrget{basics.name}\par}%
+    {\large\jrget{basics.label}\par}%
+    \vspace{0.5em}%
+    \small\color{muted}%
+    \jrifexists{basics.email}{%
+        \href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}%
+    }{}%
+    \jrifexists{basics.phone}{ | \jrget{basics.phone}}{}%
+    \jrifexists{basics.url}{ | \href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{}%
+    \jrifexists{basics.location.city}{%
+        | \jrget{basics.location.city}%
+        \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+    }{}%
+    \par%
+    \vspace{0.5em}%
+    \normalsize\color{black}%
+}
+
+% Plain ALL CAPS section headers, no rules or color
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.7em}%
+    {\bfseries\MakeUppercase{#1}}%
+    \vspace{0.3em}%
+}
+
+% ATS-friendly entry headers: title | org, dates right-aligned
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent\textbf{#1}%
+    \ifx&#2&\else{ | #2}\fi%
+    \hfill\color{muted}#4%
+    \ifx&#3&\else{\\{\small\color{muted}#3}}\fi%
+    \par\vspace{0.05em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrminimalheader%
+
+\jrifexists{basics.summary}{\noindent\jrget{basics.summary}}{}%
+\par%
+
+% Keywords first for ATS scanning
+\resumeskills[Skills]
+\resumework[Professional Experience]
+\resumeeducation[Education]
+\resumecertificates[Certifications]
+\resumelanguages[Languages]
+
+\end{document}
