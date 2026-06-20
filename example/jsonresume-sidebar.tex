@@ -1,0 +1,109 @@
+% jsonresume-sidebar.tex
+% Two-column layout: sidebar for contact, skills, and languages
+% Compile with: lualatex --shell-escape jsonresume-sidebar.tex
+
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[
+    top=0.45in,
+    bottom=0.45in,
+    left=0.45in,
+    right=0.45in
+]{geometry}
+
+\usepackage{xcolor}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{sidebaraccent}{HTML}{2C5282}
+\definecolor{sidebarbg}{HTML}{F7FAFC}
+\definecolor{sidebarfg}{HTML}{1A202C}
+\definecolor{sidebarborder}{HTML}{A0AEC0}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=sidebarfg,
+    urlcolor=sidebaraccent,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+% Full-width header (left-aligned, not centered like default \resumebasics)
+\newcommand{\jrsidebarheader}{%
+    {\LARGE\bfseries\color{sidebarfg}\jrget{basics.name}\par}%
+    \vspace{0.15em}%
+    {\large\color{sidebaraccent}\jrget{basics.label}\par}%
+    \vspace{0.6em}%
+}
+
+% Main column section headers
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.7em}%
+    {\large\bfseries\color{sidebaraccent}#1}%
+    \vspace{0.15em}%
+    {\color{sidebaraccent}\rule{\linewidth}{0.8pt}}%
+    \vspace{0.35em}%
+}
+
+% Compact sidebar section headers
+\newcommand{\jrsidebarsection}[1]{%
+    \vspace{0.5em}%
+    {\bfseries\small\color{sidebaraccent}\MakeUppercase{#1}}%
+    \vspace{0.2em}%
+}
+
+% Sidebar contact block built from JSON fields
+\newcommand{\jrsidebarcontact}{%
+    \jrsidebarsection{Contact}%
+    \small%
+    \jrifexists{basics.email}{%
+        \href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}\\[0.15em]%
+    }{}%
+    \jrifexists{basics.phone}{\jrget{basics.phone}\\[0.15em]}{}%
+    \jrifexists{basics.url}{%
+        \href{\jrgetraw{basics.url}}{\jrget{basics.url}}\\[0.15em]%
+    }{}%
+    \jrifexists{basics.location.city}{%
+        \jrget{basics.location.city}%
+        \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+        \jrifexists{basics.location.countryCode}{ \jrget{basics.location.countryCode}}{}%
+        \\[0.15em]%
+    }{}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrsidebarheader%
+
+\noindent%
+\begin{minipage}[t]{0.30\textwidth}
+    \fcolorbox{sidebarborder}{sidebarbg}{%
+        \begin{minipage}[t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+            \jrsidebarcontact%
+            \begingroup%
+                \RenewDocumentCommand{\jrsectionheader}{m}{\jrsidebarsection{#1}}%
+                \resumeskills[Skills]
+                \resumelanguages[Languages]
+                \resumecertificates[Certifications]
+            \endgroup%
+        \end{minipage}%
+    }%
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.66\textwidth}
+    \jrifexists{basics.summary}{%
+        \noindent\jrget{basics.summary}\par%
+        \vspace{0.4em}%
+    }{}%
+    \resumework[Experience]
+    \resumeeducation[Education]
+    \resumeprojects[Projects]
+\end{minipage}
+
+\end{document}
