@@ -158,6 +158,36 @@ Warnings appear in the LaTeX log file and can be reviewed after compilation.
 \end{document}
 ```
 
+## Example Layouts
+
+The [`example/`](./example/) directory contains ready-to-compile layouts that all
+read the same [`resume.json`](./example/resume.json) but redefine
+`\jrsectionheader`, `\jrentryheader`, and the header block to achieve different
+looks. They demonstrate how far you can restyle the output without touching the
+package itself.
+
+| File | Style |
+|------|-------|
+| `jsonresume-example.tex` | Default FAANG-style, full-width, single accent-free column |
+| `jsonresume-sidebar.tex` | Two-column with a shaded sidebar for contact, skills, and languages |
+| `jsonresume-compact.tex` | Dense one-page tech resume, skills-first ordering |
+| `jsonresume-academic.tex` | Academic CV with small-caps headers; education and publications first |
+| `jsonresume-modern.tex` | Airy whitespace, letter-spaced headers, single indigo accent |
+| `jsonresume-branded.tex` | Full-bleed colored header band with square section markers |
+| `jsonresume-technical.tex` | Monospace, terminal/code-comment styling |
+| `jsonresume-human.tex` | Warm serif tone with conversational section titles |
+| `jsonresume-executive.tex` | Leadership CV: Palatino serif, bronze accents, org-first entries |
+| `jsonresume-minimal.tex` | Swiss minimalist / ATS-optimized: Helvetica, black-and-gray only |
+| `jsonresume-timeline.tex` | Chronological timeline with left-margin dots and vertical rule |
+| `jsonresume-creative.tex` | Portfolio-first two-column layout with purple sidebar and coral pills |
+
+Compile any of them from the `example/` directory:
+
+```bash
+cd example
+lualatex --shell-escape jsonresume-modern.tex
+```
+
 ## JSON Resume Format
 
 This package supports the full [JSON Resume schema](https://jsonresume.org/schema/). Example:

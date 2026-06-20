@@ -1,0 +1,34 @@
+{
+  "basics": {
+    "name": "Jane Doe",
+    "label": "Software Engineer",
+    "email": "jane@example.com",
+    "phone": "+1-555-123-4567",
+    "url": "https://janedoe.dev",
+    "summary": "Experienced software engineer...",
+    "location": {
+      "city": "San Francisco",
+      "region": "CA",
+      "countryCode": "US"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "janedoe",
+        "url": "https://github.com/janedoe"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Company Name",
+      "position": "Software Engineer",
+      "startDate": "2020-01",
+      "endDate": "2023-12",
+      "highlights": ["Built features", "Led teams"]
+    }
+  ],
+  "education": [...],
+  "skills": [...],
+  "projects": [...]
+}
