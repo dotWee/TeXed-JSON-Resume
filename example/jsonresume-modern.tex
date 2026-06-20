@@ -1,0 +1,91 @@
+% jsonresume-modern.tex
+% Modern layout: generous whitespace, letter-spaced headers, single accent color
+% Compile with: lualatex --shell-escape jsonresume-modern.tex
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[
+    top=0.7in,
+    bottom=0.7in,
+    left=0.8in,
+    right=0.8in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{accent}{HTML}{4F46E5}
+\definecolor{ink}{HTML}{111827}
+\definecolor{muted}{HTML}{6B7280}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ink,
+    urlcolor=accent,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+% Airy lists
+\setlist[itemize]{nosep, leftmargin=1.4em, topsep=0.25em, itemsep=0.15em}
+
+% Minimal header: oversized name, thin accent underline under the label only
+\newcommand{\jrmodernheader}{%
+    {\fontsize{30}{34}\selectfont\bfseries\color{ink}\jrget{basics.name}\par}%
+    \vspace{0.25em}%
+    {\large\color{accent}\jrget{basics.label}\par}%
+    \vspace{0.6em}%
+    \small\color{muted}%
+    \jrifexists{basics.email}{%
+        \href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}%
+    }{}%
+    \jrifexists{basics.phone}{ \enspace\textbullet\enspace\jrget{basics.phone}}{}%
+    \jrifexists{basics.url}{ \enspace\textbullet\enspace\href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{}%
+    \jrifexists{basics.location.city}{%
+        \enspace\textbullet\enspace\jrget{basics.location.city}%
+        \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+    }{}%
+    \par%
+    \normalsize\color{ink}%
+    \vspace{1.1em}%
+}
+
+% Letter-spaced uppercase headers, no rule
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{1.0em}%
+    {\footnotesize\bfseries\color{accent}\textls[200]{\MakeUppercase{#1}}}%
+    \par\vspace{0.4em}%
+}
+
+% Entry headers with a subtle accent on the role
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent{\bfseries\color{ink}#1}%
+    \ifx&#2&\else{ \color{muted}at \color{ink}#2}\fi%
+    \hfill{\small\color{muted}#4}%
+    \ifx&#3&\else{\\{\small\color{muted}#3}}\fi%
+    \par\vspace{0.15em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrmodernheader%
+
+\jrifexists{basics.summary}{\noindent\color{muted}\jrget{basics.summary}}{}%
+\par\color{ink}%
+
+\resumework[Experience]
+\resumeprojects[Projects]
+\resumeskills[Skills]
+\resumeeducation[Education]
+\resumecertificates[Certifications]
+
+\end{document}
