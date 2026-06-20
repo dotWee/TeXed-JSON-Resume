@@ -8,7 +8,7 @@
 \begin{document}
 
 % Load from local file
-\resumefromfile{sample-resume.json}
+\resumefromfile{sample-resume.json} % chktex 8
 
 % Test individual data access
 \section*{Data Access Tests}
@@ -25,11 +25,11 @@ First Education Institution: \jrget{education.1.institution}
 
 First Skill: \jrget{skills.1.name}
 
-\newpage
+\newpage%
 
 % Test full resume rendering
 \section*{Full Resume Render Test}
 
-\renderresume
+\renderresume%
 
 \end{document}
