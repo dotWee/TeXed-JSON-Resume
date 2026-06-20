@@ -1,0 +1,92 @@
+% jsonresume-executive.tex
+% Executive leadership CV: Palatino serif, bronze accents, organization-first entries
+% Compile with: lualatex --shell-escape jsonresume-executive.tex
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[
+    top=0.85in,
+    bottom=0.85in,
+    left=0.8in,
+    right=0.8in
+]{geometry}
+
+\usepackage{mathpazo}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+\linespread{1.02}
+
+\usepackage{../jsonresume}
+
+\definecolor{ink}{HTML}{1C1917}
+\definecolor{accent}{HTML}{92700C}
+\definecolor{muted}{HTML}{57534E}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ink,
+    urlcolor=accent,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+% Left-aligned executive header: name, label, contact line
+\newcommand{\jrexecutiveheader}{%
+    {\Large\bfseries\scshape\color{ink}\jrget{basics.name}\par}%
+    \vspace{0.2em}%
+    {\large\color{accent}\jrget{basics.label}\par}%
+    \vspace{0.4em}%
+    {\small\color{muted}%
+        \jrifexists{basics.email}{%
+            \href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}%
+        }{}%
+        \jrifexists{basics.phone}{ \enspace\textbullet\enspace\jrget{basics.phone}}{}%
+        \jrifexists{basics.url}{ \enspace\textbullet\enspace\href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{}%
+        \jrifexists{basics.location.city}{%
+            \enspace\textbullet\enspace\jrget{basics.location.city}%
+            \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+        }{}%
+        \par%
+    }%
+    \vspace{0.8em}%
+}
+
+% Small caps bold section headers with thin accent rule
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.9em}%
+    {\normalsize\scshape\bfseries\color{accent}#1}%
+    \par\vspace{0.15em}%
+    {\color{accent!50}\rule{\linewidth}{0.4pt}}%
+    \par\vspace{0.45em}%
+}
+
+% Organization-first entry headers with right-aligned dates
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent{\bfseries\color{ink}#2}%
+    \ifx&#1&\else{ \textemdash{} #1}\fi%
+    \hfill{\small\itshape\color{muted}#4}%
+    \ifx&#3&\else{\\\small\color{muted}#3}\fi%
+    \par\vspace{0.15em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrexecutiveheader%
+
+\jrifexists{basics.summary}{\noindent\jrget{basics.summary}}{}%
+\par\color{ink}%
+
+\resumework[Executive Experience]
+\resumeawards[Honors \& Recognition]
+\resumeeducation[Education]
+\resumevolunteer[Board \& Community Leadership]
+\resumeskills[Core Competencies]
+\resumecertificates[Professional Credentials]
+
+\end{document}
