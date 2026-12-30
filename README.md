@@ -213,6 +213,10 @@ cd tests
 
 ## Development
 
+### Dev Container
+
+Open this repository in a Dev Container to get LuaLaTeX and the supporting tools without installing TeX Live locally. See [.devcontainer/README.md](.devcontainer/README.md).
+
 ### Building Locally
 
 Build the CTAN package locally:

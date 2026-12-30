@@ -1,70 +1,28 @@
 # Development container
 
-Development container that can be used with VSCode.
-
-It works on Linux, Windows and OSX.
+This repository includes a Dev Container for working on the JSON Resume LaTeX package.
 
 ## Requirements
 
-- [VS code](https://code.visualstudio.com/download) installed
-- [VS code remote containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) installed
-- [Docker](https://www.docker.com/products/docker-desktop) installed and running
-- [Docker Compose](https://docs.docker.com/compose/install/) installed
+- [Docker](https://docs.docker.com/get-docker/) or another runtime that can run Dev Containers
+- [Visual Studio Code](https://code.visualstudio.com/) with the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension, or another tool that supports the [Dev Container specification](https://containers.dev/)
 
-## Setup
+## Open the container
 
-1. Create the following files on your host if you don't have them:
+1. Open this repository in Visual Studio Code.
+2. Run **Dev Containers: Reopen in Container** from the command palette.
 
-    ```sh
-    touch ~/.gitconfig ~/.zsh_history
-    ```
+The container uses the official [`texlive/texlive:latest-medium`](https://hub.docker.com/r/texlive/texlive) image. It includes LuaLaTeX, latexmk, latexindent, ChkTeX, curl, git, and zip, and it runs on both `amd64` and `arm64`.
 
-    Note that the development container will create the empty directories `~/.docker` and `~/.ssh` if you don't have them.
+LaTeX Workshop is configured to compile with LuaLaTeX and `--shell-escape`, which the package needs for URL loading.
 
-1. **For Docker on OSX or Windows without WSL**: ensure your home directory `~` is accessible by Docker.
-1. **For Docker on Windows without WSL:** if you want to use SSH keys, bind mount your host `~/.ssh` to `/tmp/.ssh` instead of `~/.ssh` by changing the `volumes` section in the [docker-compose.yml](docker-compose.yml).
-1. Open the command palette in Visual Studio Code (CTRL+SHIFT+P).
-1. Select `Remote-Containers: Open Folder in Container...` and choose the project directory.
+## Common commands
 
-## Customization
-
-### Customize the image
-
-You can make changes to the [Dockerfile](Dockerfile) and then rebuild the image. For example, your Dockerfile could be:
-
-```Dockerfile
-FROM qmcgaw/latexdevcontainer
-RUN apk add curl
+```bash
+cd tests && ./run-tests.sh
+cd example && lualatex --shell-escape jsonresume-example.tex
+lualatex jsonresume-doc.tex
+./scripts/build-ctan.sh 1.0.2
 ```
 
-To rebuild the image, either:
-
-- With VSCode through the command palette, select `Remote-Containers: Rebuild and reopen in container`
-- With a terminal, go to this directory and `docker-compose build`
-
-### Customize VS code settings
-
-You can customize **settings** and **extensions** in the [devcontainer.json](devcontainer.json) definition file.
-
-### Entrypoint script
-
-You can bind mount a shell script to `/home/vscode/.welcome.sh` to replace the [current welcome script](shell/.welcome.sh).
-
-### Publish a port
-
-To access a port from your host to your development container, publish a port in [docker-compose.yml](docker-compose.yml). You can also now do it directly with VSCode without restarting the container.
-
-### Run other services
-
-1. Modify [docker-compose.yml](docker-compose.yml) to launch other services at the same time as this development container, such as a test database:
-
-    ```yml
-      database:
-        image: postgres
-        restart: always
-        environment:
-          POSTGRES_PASSWORD: password
-    ```
-
-1. In [devcontainer.json](devcontainer.json), change the line `"runServices": ["vscode"],` to `"runServices": ["vscode", "database"],`.
-1. In the VS code command palette, rebuild the container.
+Rebuild the container after changing files in `.devcontainer/`.
