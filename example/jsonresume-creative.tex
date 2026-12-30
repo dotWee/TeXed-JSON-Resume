@@ -1,0 +1,127 @@
+% jsonresume-creative.tex
+% Creative portfolio layout: asymmetric two-column, purple sidebar, coral accents
+% Target: designers, marketers, creative professionals — portfolio-first emphasis
+% Compile with: lualatex --shell-escape jsonresume-creative.tex
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[
+    top=0.45in,
+    bottom=0.45in,
+    left=0.45in,
+    right=0.45in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{amssymb}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{coral}{HTML}{F97316}
+\definecolor{purple}{HTML}{7C3AED}
+\definecolor{ink}{HTML}{18181B}
+\definecolor{muted}{HTML}{71717A}
+\definecolor{sidebarbg}{HTML}{FAFAFA}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=coral,
+    urlcolor=coral,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+\setlist[itemize]{nosep, leftmargin=1.3em, topsep=0.2em, itemsep=0.12em,
+    label={\color{coral}\small$\blacktriangleright$}}
+
+% Sidebar section headers (white text inside purple strip)
+\newcommand{\jrcreativesidebarsection}[1]{%
+    \vspace{0.5em}%
+    {\bfseries\small\color{white}\MakeUppercase{#1}}%
+    \vspace{0.2em}%
+}
+
+% Name, label, and contact block for the purple sidebar
+\newcommand{\jrcreativecontact}{%
+    \jrcreativesidebarsection{Contact}%
+    \small\color{white!90}%
+    \jrifexists{basics.email}{%
+        \href{mailto:\jrgetraw{basics.email}}{\color{white!90}\jrget{basics.email}}\\[0.15em]%
+    }{}%
+    \jrifexists{basics.phone}{\jrget{basics.phone}\\[0.15em]}{}%
+    \jrifexists{basics.url}{%
+        \href{\jrgetraw{basics.url}}{\color{white!90}\jrget{basics.url}}\\[0.15em]%
+    }{}%
+    \jrifexists{basics.location.city}{%
+        \jrget{basics.location.city}%
+        \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+        \jrifexists{basics.location.countryCode}{ \jrget{basics.location.countryCode}}{}%
+        \\[0.15em]%
+    }{}%
+}
+
+% Top block: name and label in sidebar strip (contact + skills added in document body)
+\newcommand{\jrcreativeheader}{%
+    {\Large\bfseries\color{white}\jrget{basics.name}\par}%
+    \vspace{0.15em}%
+    {\color{white!85}\jrget{basics.label}\par}%
+    \vspace{0.5em}%
+}
+
+% Main column section headers: coral pill background
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.6em}%
+    \colorbox{coral!15}{\color{coral}\bfseries\small\hspace{0.3em}#1\hspace{0.3em}}%
+    \par\vspace{0.35em}%
+}
+
+% Entry headers: bold role, purple company, coral dates, muted location
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent{\bfseries\color{ink}#1}%
+    \ifx&#2&\else{ {\color{purple}#2}}\fi%
+    \hfill{\small\color{coral}#4}%
+    \ifx&#3&\else{\\{\small\color{muted}#3}}\fi%
+    \par\vspace{0.15em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\noindent%
+\begin{minipage}[t]{0.28\textwidth}
+    \colorbox{purple}{%
+        \begin{minipage}[t]{\dimexpr\linewidth-2\fboxsep\relax}
+            \vspace{0.4em}%
+            \jrcreativeheader%
+            \jrcreativecontact%
+            \begingroup%
+                \color{white!90}%
+                \RenewDocumentCommand{\jrsectionheader}{m}{\jrcreativesidebarsection{#1}}%
+                \setlist[itemize]{nosep, leftmargin=1.2em, topsep=0.15em, itemsep=0.1em,
+                    label={\color{white!70}\small$\blacktriangleright$}}%
+                \resumeskills[Skills]%
+            \endgroup%
+            \vspace{0.4em}%
+        \end{minipage}%
+    }%
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.68\textwidth}
+    \jrifexists{basics.summary}{%
+        \noindent\color{ink}\jrget{basics.summary}%
+    }{}%
+    \par\vspace{0.4em}%
+    \resumeprojects[Featured Work]
+    \resumework[Experience]
+    \resumeeducation[Education]
+    \resumeinterests[Interests]
+\end{minipage}
+
+\end{document}

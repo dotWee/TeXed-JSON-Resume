@@ -1,0 +1,89 @@
+% jsonresume-academic.tex
+% Academic CV layout: serif typography, publications and education emphasized
+% Compile with: lualatex --shell-escape jsonresume-academic.tex
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[
+    top=0.6in,
+    bottom=0.6in,
+    left=0.75in,
+    right=0.75in
+]{geometry}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    pdfauthor={JSON Resume},
+    pdftitle={Curriculum Vitae}
+}
+
+% Traditional centered CV title block
+\newcommand{\jracademicheader}{%
+    \begin{center}%
+        {\LARGE\bfseries\jrget{basics.name}\par}%
+        \vspace{0.2em}%
+        \jrget{basics.label}\par%
+        \vspace{0.35em}%
+        \small%
+        \jrifexists{basics.email}{%
+            \href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}%
+        }{}%
+        \jrifexists{basics.phone}{ \enspace\textbullet\enspace\jrget{basics.phone}}{}%
+        \jrifexists{basics.url}{ \enspace\textbullet\enspace\href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{}%
+        \jrifexists{basics.location.city}{%
+            \\[0.2em]\jrget{basics.location.city}%
+            \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+        }{}%
+        \par%
+    \end{center}%
+    \vspace{0.3em}%
+}
+
+% Small-caps section headers (no full uppercase shouting)
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.9em}%
+    {\large\scshape\bfseries#1}%
+    \vspace{0.15em}%
+    \rule{\linewidth}{0.4pt}%
+    \vspace{0.45em}%
+}
+
+% Academic-style entries: organization prominent, dates right-aligned
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent\textbf{#2}%
+    \ifx&#1&\else{ \textemdash{} #1}\fi%
+    \hfill\textit{#4}%
+    \ifx&#3&\else{\\\textit{#3}}\fi%
+    \par\vspace{0.1em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jracademicheader%
+
+\jrifexists{basics.summary}{%
+    \noindent\textit{\jrget{basics.summary}}%
+}{}%
+
+% Academic ordering: credentials and scholarly output before industry roles
+\resumeeducation[Education]
+\resumepublications[Publications]
+\resumework[Professional Appointments]
+\resumeawards[Honors \& Awards]
+\resumecertificates[Professional Certifications]
+\resumevolunteer[Service]
+\resumeskills[Areas of Expertise]
+\resumelanguages[Languages]
+\resumeprojects[Research \& Open Source Projects]
+
+\end{document}

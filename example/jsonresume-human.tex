@@ -1,0 +1,94 @@
+% jsonresume-human.tex
+% Human layout: warm, friendly serif tone with conversational section titles
+% Compile with: lualatex --shell-escape jsonresume-human.tex
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[
+    top=0.8in,
+    bottom=0.8in,
+    left=0.9in,
+    right=0.9in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+\linespread{1.06}
+
+\usepackage{../jsonresume}
+
+\definecolor{warm}{HTML}{C2410C}
+\definecolor{ink}{HTML}{292524}
+\definecolor{muted}{HTML}{78716C}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=warm,
+    urlcolor=warm,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+% Relaxed, breathable lists
+\setlist[itemize]{nosep, leftmargin=1.4em, topsep=0.3em, itemsep=0.2em,
+    label={\color{warm}\textbullet}}
+
+% Friendly centered header
+\newcommand{\jrhumanheader}{%
+    \begin{center}
+        {\Huge\bfseries\color{ink}\jrget{basics.name}\par}%
+        \vspace{0.3em}%
+        {\large\itshape\color{warm}\jrget{basics.label}\par}%
+        \vspace{0.5em}%
+        {\small\color{muted}%
+            \jrifexists{basics.email}{\href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}}{}%
+            \jrifexists{basics.phone}{ \enspace\raisebox{0.1ex}{\textperiodcentered}\enspace\jrget{basics.phone}}{}%
+            \jrifexists{basics.url}{ \enspace\raisebox{0.1ex}{\textperiodcentered}\enspace\href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{}%
+            \jrifexists{basics.location.city}{%
+                \enspace\raisebox{0.1ex}{\textperiodcentered}\enspace\jrget{basics.location.city}%
+                \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+            }{}%
+        \par}%
+    \end{center}
+    \vspace{0.6em}%
+}
+
+% Soft headers: italic warm title with a short underline
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.9em}%
+    {\large\bfseries\itshape\color{warm}#1}%
+    \par\vspace{0.15em}%
+    {\color{warm}\rule{2.5em}{1pt}}%
+    \par\vspace{0.4em}%
+}
+
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent{\bfseries\color{ink}#1}%
+    \ifx&#2&\else{ \color{muted}at \color{ink}#2}\fi%
+    \hfill{\small\itshape\color{muted}#4}%
+    \ifx&#3&\else{\\{\small\color{muted}#3}}\fi%
+    \par\vspace{0.15em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrhumanheader%
+
+\jrifexists{basics.summary}{\noindent\color{ink}\jrget{basics.summary}}{}%
+\par%
+
+\resumework[Where I've Worked]
+\resumeprojects[Things I've Built]
+\resumeskills[What I Work With]
+\resumevolunteer[Giving Back]
+\resumeeducation[How I Got Here]
+\resumeinterests[Outside of Work]
+
+\end{document}

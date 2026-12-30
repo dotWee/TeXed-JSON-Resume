@@ -1,0 +1,94 @@
+% jsonresume-technical.tex
+% Technical layout: monospace typeface, terminal/code-comment styling
+% Compile with: lualatex --shell-escape jsonresume-technical.tex
+
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[
+    top=0.55in,
+    bottom=0.55in,
+    left=0.6in,
+    right=0.6in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+% Monospace everywhere for a code-editor feel
+\renewcommand{\familydefault}{\ttdefault}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{ink}{HTML}{1B1F23}
+\definecolor{green}{HTML}{16A34A}
+\definecolor{blue}{HTML}{2563EB}
+\definecolor{comment}{HTML}{6A737D}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ink,
+    urlcolor=blue,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+% Bullets rendered as code-style markers
+\setlist[itemize]{nosep, leftmargin=1.6em, topsep=0.15em, itemsep=0.05em,
+    label={\color{green}\small->}}
+
+% Header styled like a shell prompt / file banner
+\newcommand{\jrtechheader}{%
+    {\color{comment}\small\ \# ------------------------------------------------------------}\par%
+    {\Large\bfseries\color{ink}\jrget{basics.name}}\quad%
+    {\color{comment}// \jrget{basics.label}}\par%
+    \vspace{0.3em}%
+    \begingroup\small%
+        {\color{green}email} {\color{comment}=} \jrifexists{basics.email}{\href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}}{\char34 n/a\char34}\\
+        {\color{green}phone} {\color{comment}=} \jrifexists{basics.phone}{\jrget{basics.phone}}{\char34 n/a\char34}\\
+        {\color{green}web}\hphantom{xx} {\color{comment}=} \jrifexists{basics.url}{\href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{\char34 n/a\char34}%
+        \jrifexists{basics.location.city}{\\{\color{green}loc}\hphantom{xx} {\color{comment}=} \jrget{basics.location.city}\jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}}{}%
+    \endgroup\par%
+    {\color{comment}\small\ \# ------------------------------------------------------------}\par%
+    \vspace{0.6em}%
+}
+
+% Section headers as code comments
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.7em}%
+    {\bfseries\color{green}// \MakeUppercase{#1}}%
+    \par\vspace{0.3em}%
+}
+
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent{\bfseries\color{ink}#1}%
+    \ifx&#2&\else{ {\color{comment}@} {\color{blue}#2}}\fi%
+    \hfill{\small\color{comment}[#4]}%
+    \ifx&#3&\else{\\{\small\color{comment}\# #3}}\fi%
+    \par\vspace{0.1em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrtechheader%
+
+% Wrap multi-paragraph content in a macro so \par is hidden from arg scanning
+\newcommand{\techsummary}{%
+    {\color{comment}/*}\par%
+    \noindent\jrget{basics.summary}\par%
+    {\color{comment}*/}\par%
+}
+\jrifexists{basics.summary}{\techsummary}{}%
+
+\resumeskills[Stack]
+\resumework[Experience]
+\resumeprojects[Projects]
+\resumeeducation[Education]
+\resumecertificates[Certifications]
+
+\end{document}

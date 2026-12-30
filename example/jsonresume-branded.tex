@@ -1,0 +1,105 @@
+% jsonresume-branded.tex
+% Branded layout: full-width colored header band, square section markers
+% Compile with: lualatex --shell-escape jsonresume-branded.tex
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[
+    top=0in,
+    bottom=0.5in,
+    left=0in,
+    right=0in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{brand}{HTML}{1D4ED8}
+\definecolor{branddark}{HTML}{1E3A8A}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{6B7280}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=brand,
+    urlcolor=brand,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+% Side margin used for the body (header band is full bleed)
+\newcommand{\bodymargin}{0.7in}
+
+\setlist[itemize]{nosep, leftmargin=1.4em, topsep=0.2em, itemsep=0.1em}
+
+% Full-bleed colored header band with white text
+\newcommand{\jrbrandheader}{%
+    \noindent\colorbox{brand}{%
+        \begin{minipage}{\dimexpr\paperwidth-2\fboxsep\relax}
+            \vspace{0.6em}%
+            \hspace{\bodymargin}%
+            \begin{minipage}{\dimexpr\textwidth-2\bodymargin\relax}
+                {\color{white}\fontsize{28}{32}\selectfont\bfseries\jrget{basics.name}}\\[0.25em]%
+                {\color{white}\large\jrget{basics.label}}\\[0.5em]%
+                {\color{white}\small%
+                    \jrifexists{basics.email}{\jrget{basics.email}}{}%
+                    \jrifexists{basics.phone}{ \quad\textbar\quad\jrget{basics.phone}}{}%
+                    \jrifexists{basics.url}{ \quad\textbar\quad\jrget{basics.url}}{}%
+                    \jrifexists{basics.location.city}{%
+                        \quad\textbar\quad\jrget{basics.location.city}%
+                        \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+                    }{}%
+                }
+            \end{minipage}%
+            \vspace{0.7em}%
+        \end{minipage}%
+    }%
+    \par\vspace{1.0em}%
+}
+
+% Section headers prefixed with a filled brand square
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.8em}%
+    {\color{brand}\rule[0.02em]{0.7em}{0.7em}}\hspace{0.5em}%
+    {\large\bfseries\color{branddark}#1}%
+    \par\vspace{0.4em}%
+}
+
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent{\bfseries\color{ink}#1}%
+    \ifx&#2&\else{ {\color{brand}\textbar} #2}\fi%
+    \hfill{\small\color{muted}#4}%
+    \ifx&#3&\else{\\{\small\color{muted}#3}}\fi%
+    \par\vspace{0.1em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrbrandheader%
+
+% Indent the body content to match the header text inset
+\begingroup%
+\leftskip=\bodymargin%
+\rightskip=\bodymargin%
+
+\jrifexists{basics.summary}{\noindent\color{ink}\jrget{basics.summary}}{}%
+\par%
+
+\resumework[Experience]
+\resumeskills[Core Skills]
+\resumeprojects[Projects]
+\resumeeducation[Education]
+\resumecertificates[Certifications]
+\resumeawards[Awards]
+
+\endgroup%
+
+\end{document}

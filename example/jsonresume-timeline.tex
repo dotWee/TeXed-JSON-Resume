@@ -1,0 +1,102 @@
+% jsonresume-timeline.tex
+% Chronological timeline layout: left-margin dots and vertical rule for career progression
+% Compile with: lualatex --shell-escape jsonresume-timeline.tex
+
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[
+    top=0.55in,
+    bottom=0.55in,
+    left=0.65in,
+    right=0.6in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{../jsonresume}
+
+\definecolor{accent}{HTML}{0D9488}
+\definecolor{ink}{HTML}{134E4A}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{timelinedot}{HTML}{0D9488}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ink,
+    urlcolor=accent,
+    pdfauthor={JSON Resume},
+    pdftitle={Resume}
+}
+
+\setlist[itemize]{nosep, leftmargin=1.4em, topsep=0.2em, itemsep=0.1em,
+    label={\color{accent}\textbullet}}
+
+% Left-aligned header with colored accent stripe
+\newcommand{\jrtimelineheader}{%
+    \noindent\llap{\color{accent}\rule{4pt}{2.8em}}\hspace{0.6em}%
+    {\LARGE\bfseries\color{ink}\jrget{basics.name}\par}%
+    \vspace{0.2em}%
+    \hspace{0.6em}{\large\color{accent}\jrget{basics.label}\par}%
+    \vspace{0.35em}%
+    \hspace{0.6em}{\small\color{muted}%
+        \jrifexists{basics.email}{%
+            \href{mailto:\jrgetraw{basics.email}}{\jrget{basics.email}}%
+        }{}%
+        \jrifexists{basics.phone}{ \enspace\textbullet\enspace\jrget{basics.phone}}{}%
+        \jrifexists{basics.url}{ \enspace\textbullet\enspace\href{\jrgetraw{basics.url}}{\jrget{basics.url}}}{}%
+        \jrifexists{basics.location.city}{%
+            \enspace\textbullet\enspace\jrget{basics.location.city}%
+            \jrifexists{basics.location.region}{, \jrget{basics.location.region}}{}%
+        }{}%
+    \par}%
+    \normalsize\color{ink}%
+    \vspace{0.8em}%
+}
+
+% Section headers with circle marker and thin rule
+\RenewDocumentCommand{\jrsectionheader}{m}{%
+    \vspace{0.9em}%
+    {\color{accent}\textbullet}\hspace{0.4em}{\bfseries\color{ink}#1}%
+    \par\vspace{0.2em}%
+    {\color{accent}\rule{\linewidth}{0.4pt}}%
+    \par\vspace{0.35em}%
+}
+
+% Entry headers with left-margin timeline dot and vertical segment
+\RenewDocumentCommand{\jrentryheader}{mmmm}{%
+    \noindent
+    \begin{minipage}[t]{0.08\textwidth}
+        \centering
+        {\color{timelinedot}\Large\textbullet}%
+        \par\vspace{-0.25em}%
+        {\color{accent}\rule{0.5pt}{1.5em}}%
+    \end{minipage}%
+    \begin{minipage}[t]{\dimexpr\linewidth-0.08\textwidth\relax}
+        \noindent{\bfseries\color{ink}#1}%
+        \ifx&#2&\else{ {\color{accent}#2}}\fi%
+        \hfill{\small\color{muted}#4}%
+        \ifx&#3&\else{\\{\small\color{muted}#3}}\fi%
+    \end{minipage}%
+    \par\vspace{0.15em}%
+}
+
+\begin{document}
+
+\resumefromfile{resume.json}
+
+\jrtimelineheader%
+
+\jrifexists{basics.summary}{\noindent\color{muted}\jrget{basics.summary}}{}%
+\par\color{ink}%
+
+\resumework[Career History]
+\resumeeducation[Education]
+\resumeprojects[Key Projects]
+\resumeskills[Skills]
+
+\end{document}
