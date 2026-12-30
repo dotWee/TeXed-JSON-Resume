@@ -10,6 +10,9 @@ jsonresume.data = nil
 -- Strict mode flag (enables validation warnings)
 jsonresume.strict = false
 
+-- Markdown handling mode: "ignore" (default) or "render"
+jsonresume.markdown_mode = "ignore"
+
 -- Validation warnings collected during validation
 jsonresume.warnings = {}
 
@@ -644,12 +647,15 @@ end
 -- LaTeX Output Helpers
 --------------------------------------------------------------------------------
 
--- Escape special LaTeX characters
-function jsonresume.escape_latex(str)
+-- Escape special LaTeX characters (raw helper, no markdown processing)
+local function escape_latex_raw(str)
     if str == nil then
         return ""
     end
     str = tostring(str)
+    -- Normalize embedded newlines to avoid LuaTeX missing-character warnings.
+    str = str:gsub("\r\n", "\n")
+    str = str:gsub("[\r\n]+", " ")
     -- Order matters: & must be first, then others
     str = str:gsub("\\", "\\textbackslash{}")
     str = str:gsub("&", "\\&")
@@ -664,11 +670,192 @@ function jsonresume.escape_latex(str)
     return str
 end
 
--- Get an escaped value
+-- True when emphasis content is non-empty and not padded with spaces
+local function valid_emphasis_text(text)
+    if text == nil or text == "" then
+        return false
+    end
+    if text:match("^%s") or text:match("%s$") then
+        return false
+    end
+    return true
+end
+
+-- True for ASCII letters and digits
+local function is_word_char(c)
+    return c ~= nil and c ~= "" and c:match("[%w]") ~= nil
+end
+
+-- Escape a URL for use as the first argument of \href
+local function escape_href_url(url)
+    if url == nil then
+        return ""
+    end
+    url = tostring(url)
+    url = url:gsub("%%", "\\%%")
+    url = url:gsub("#", "\\#")
+    return url
+end
+
+-- Replace underscore-delimited spans that are not intra-word identifiers
+local function map_underscore_spans(str, marker, mapper)
+    local marker_len = #marker
+    local result = {}
+    local i = 1
+    local n = #str
+
+    while i <= n do
+        local start_at = str:find(marker, i, true)
+        if not start_at then
+            table.insert(result, str:sub(i))
+            break
+        end
+
+        table.insert(result, str:sub(i, start_at - 1))
+        local before = start_at > 1 and str:sub(start_at - 1, start_at - 1) or ""
+        local content_start = start_at + marker_len
+        local close_at = str:find(marker, content_start, true)
+        if not close_at then
+            table.insert(result, str:sub(start_at))
+            break
+        end
+
+        local content = str:sub(content_start, close_at - 1)
+        local after_index = close_at + marker_len
+        local after = after_index <= n and str:sub(after_index, after_index) or ""
+        local intra_word = is_word_char(before) or is_word_char(after)
+
+        if (not intra_word) and valid_emphasis_text(content) then
+            table.insert(result, mapper(content))
+            i = after_index
+        else
+            table.insert(result, str:sub(start_at, start_at + marker_len - 1))
+            i = start_at + marker_len
+        end
+    end
+
+    return table.concat(result)
+end
+
+-- Replace star-delimited emphasis, ignoring space-padded markers
+local function map_star_spans(str, marker, mapper)
+    local pattern = marker == "**" and "%*%*(.-)%*%*" or "%*(.-)%*"
+    return (str:gsub(pattern, function(text)
+        if valid_emphasis_text(text) then
+            return mapper(text)
+        end
+        return marker .. text .. marker
+    end))
+end
+
+-- Strip basic inline markdown markers and keep plain text
+function jsonresume.strip_markdown(str)
+    if str == nil then
+        return ""
+    end
+    str = tostring(str)
+    str = str:gsub("%[([^%]]+)%]%(([^%)]+)%)", "%1")
+    str = str:gsub("`([^`\n]+)`", "%1")
+    str = map_star_spans(str, "**", function(text) return text end)
+    str = map_underscore_spans(str, "__", function(text) return text end)
+    str = map_star_spans(str, "*", function(text) return text end)
+    str = map_underscore_spans(str, "_", function(text) return text end)
+    return str
+end
+
+-- Render basic inline markdown to LaTeX (bold/italic/code/link)
+function jsonresume.render_markdown_inline(str)
+    if str == nil then
+        return ""
+    end
+    str = tostring(str)
+
+    local placeholders = {}
+    local function add_placeholder(value)
+        local id = #placeholders + 1
+        placeholders[id] = value
+        return "@@JRMD" .. id .. "@@"
+    end
+
+    -- Links: [text](url)
+    str = str:gsub("%[([^%]]+)%]%(([^%)]+)%)", function(text, url)
+        local safe_text = escape_latex_raw(jsonresume.strip_markdown(text))
+        local safe_url = escape_href_url(url)
+        return add_placeholder("\\href{" .. safe_url .. "}{" .. safe_text .. "}")
+    end)
+
+    -- Inline code: `code`
+    str = str:gsub("`([^`\n]+)`", function(code)
+        return add_placeholder("\\texttt{" .. escape_latex_raw(code) .. "}")
+    end)
+
+    -- Bold: **text** or __text__
+    str = map_star_spans(str, "**", function(text)
+        return add_placeholder("\\textbf{" .. escape_latex_raw(text) .. "}")
+    end)
+    str = map_underscore_spans(str, "__", function(text)
+        return add_placeholder("\\textbf{" .. escape_latex_raw(text) .. "}")
+    end)
+
+    -- Italic: *text* or _text_
+    str = map_star_spans(str, "*", function(text)
+        return add_placeholder("\\textit{" .. escape_latex_raw(text) .. "}")
+    end)
+    str = map_underscore_spans(str, "_", function(text)
+        return add_placeholder("\\textit{" .. escape_latex_raw(text) .. "}")
+    end)
+
+    -- Escape remaining plain text, then restore nested placeholders
+    str = escape_latex_raw(str)
+    local previous
+    repeat
+        previous = str
+        str = str:gsub("@@JRMD(%d+)@@", function(id)
+            return placeholders[tonumber(id)] or ""
+        end)
+    until str == previous
+    return str
+end
+
+-- Apply configured markdown mode to a prose text value
+function jsonresume.process_text(str)
+    local mode = jsonresume.markdown_mode or "ignore"
+    if mode == "render" then
+        return jsonresume.render_markdown_inline(str)
+    end
+    return escape_latex_raw(jsonresume.strip_markdown(str))
+end
+
+-- Escape text for LaTeX output without markdown processing
+function jsonresume.escape_latex(str)
+    return escape_latex_raw(str)
+end
+
+-- True for JSON Resume fields that allow inline markdown
+function jsonresume.is_markdown_field(path)
+    if path == nil or path == "" then
+        return false
+    end
+    if path == "basics.summary" then
+        return true
+    end
+    if path:match("%.summary$") or path:match("%.description$") then
+        return true
+    end
+    if path:match("%.highlights%.%d+$") then
+        return true
+    end
+    return false
+end
+
+-- Get an escaped value, applying markdown handling to prose fields
 function jsonresume.get_escaped(path)
     local value = jsonresume.get(path)
     if value == nil then
         return ""
+    end
+    if jsonresume.is_markdown_field(path) then
+        return jsonresume.process_text(value)
     end
     return jsonresume.escape_latex(value)
 end
@@ -784,7 +971,7 @@ function jsonresume.render_basics()
     local summary = jsonresume.get_escaped("basics.summary")
     if summary ~= "" then
         tex.sprint("\\vspace{0.5em}")
-        tex.sprint("\\noindent " .. summary)
+        tex.sprint("\\noindent " .. summary .. "\\par")
         tex.sprint("\\vspace{0.3em}")
     end
 end
@@ -831,7 +1018,7 @@ function jsonresume.render_work(title)
         if highlights and #highlights > 0 then
             tex.sprint("\\begin{itemize}[nosep,leftmargin=1.5em]")
             for _, h in ipairs(highlights) do
-                tex.sprint("\\item " .. jsonresume.escape_latex(h))
+                tex.sprint("\\item " .. jsonresume.process_text(h))
             end
             tex.sprint("\\end{itemize}")
         end
@@ -972,7 +1159,7 @@ function jsonresume.render_volunteer(title)
         if highlights and #highlights > 0 then
             tex.sprint("\\begin{itemize}[nosep,leftmargin=1.5em]")
             for _, h in ipairs(highlights) do
-                tex.sprint("\\item " .. jsonresume.escape_latex(h))
+                tex.sprint("\\item " .. jsonresume.process_text(h))
             end
             tex.sprint("\\end{itemize}")
         end
@@ -1242,6 +1429,9 @@ function jsonresume.render_projects(title)
         local proj_name = jsonresume.get_escaped("projects." .. i .. ".name")
         local projUrl = jsonresume.get("projects." .. i .. ".url")
         local description = jsonresume.get_escaped("projects." .. i .. ".description")
+        if description == "" then
+            description = jsonresume.get_escaped("projects." .. i .. ".summary")
+        end
         
         local startDate = jsonresume.get("projects." .. i .. ".startDate") or ""
         local endDate = jsonresume.get("projects." .. i .. ".endDate")
@@ -1269,7 +1459,7 @@ function jsonresume.render_projects(title)
         if highlights and #highlights > 0 then
             tex.sprint("\\begin{itemize}[nosep,leftmargin=1.5em]")
             for _, h in ipairs(highlights) do
-                tex.sprint("\\item " .. jsonresume.escape_latex(h))
+                tex.sprint("\\item " .. jsonresume.process_text(h))
             end
             tex.sprint("\\end{itemize}")
         end

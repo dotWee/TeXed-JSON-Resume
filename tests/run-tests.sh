@@ -32,6 +32,7 @@ run_test() {
     local test_file="$2"
     local requires_network="${3:-false}"
     local pdf_file="${test_file%.tex}.pdf"
+    local log_file="${test_file%.tex}.log"
     
     echo -n "Running $test_name... "
     
@@ -43,13 +44,13 @@ run_test() {
     fi
     
     # Remove old PDF if exists
-    rm -f "$pdf_file"
+    rm -f "$pdf_file" "$log_file"
     
     # Run lualatex with shell-escape (needed for curl)
     lualatex --shell-escape --interaction=nonstopmode "$test_file" > /dev/null 2>&1
     
-    # Check if PDF was generated (success indicator)
-    if [ -f "$pdf_file" ]; then
+    # Check if PDF was generated and the log has no fatal errors
+    if [ -f "$pdf_file" ] && ! grep -qE '^!' "$log_file" 2>/dev/null; then
         echo -e "${GREEN}PASSED${NC}"
         ((PASSED++))
     else
@@ -113,6 +114,8 @@ echo ""
 echo "--- Core Tests ---"
 run_test "Basic file loading test" "test-basic.tex" false
 run_test "Section rendering test" "test-sections.tex" false
+run_test "Markdown ignore mode test" "test-markdown-ignore.tex" false
+run_test "Markdown render mode test" "test-markdown-render.tex" false
 run_test "URL loading test" "test-url.tex" true
 
 # Full schema tests

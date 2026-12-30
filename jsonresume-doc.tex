@@ -81,7 +81,8 @@
 The \pkg{jsonresume} package provides a simple way to render resume data from
 JSON Resume format files into professionally formatted LaTeX documents. It supports
 loading data from local files or remote URLs, includes optional schema validation,
-and provides commands for rendering individual sections or the complete resume.
+configurable markdown text handling, and provides commands for rendering individual
+sections or the complete resume.
 This package requires LuaLaTeX.
 \end{abstract}
 
@@ -196,6 +197,31 @@ In strict mode, the package warns about:
 \end{itemize}
 
 Warnings appear in the LaTeX log file.
+
+\subsection{Markdown Mode}
+
+Control how markdown-formatted text from JSON Resume prose fields is handled.
+Markdown is applied to \texttt{summary}, \texttt{description}, and
+\texttt{highlights} values. Names, emails, URLs, keywords, and other
+identifiers are left unchanged.
+
+\begin{lstlisting}[language={[LaTeX]TeX}]
+% Default behavior (also used when omitted): strip markdown markers
+\usepackage[markdown=ignore]{jsonresume}
+
+% Render basic inline markdown to LaTeX
+\usepackage[markdown=render]{jsonresume}
+\end{lstlisting}
+
+Supported inline markdown in \texttt{markdown=render} mode:
+\begin{itemize}
+    \item \texttt{**bold**} and \texttt{\_\_bold\_\_}
+    \item \texttt{*italic*} and \texttt{\_italic\_}
+    \item \texttt{`code`}
+    \item \texttt{[text](https://example.com)} links
+\end{itemize}
+
+Underscore emphasis is ignored inside identifiers such as \texttt{snake\_case}.
 
 %-------------------------------------------------------------------------------
 \section{Commands}

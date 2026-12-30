@@ -1,0 +1,53 @@
+% test-markdown-ignore.tex
+% Verify default markdown handling strips markers in prose fields only
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\makeatletter
+\def\input@path{{../}}
+\makeatother
+\usepackage{jsonresume}
+
+\begin{document}
+
+\resumefromfile{markdown-resume.json}
+
+\directlua{
+  local function fail(msg)
+    tex.error("Markdown ignore test failed: " .. msg)
+  end
+
+  local email = jsonresume.get_escaped("basics.email")
+  if email ~= "jane\\_doe\\_smith@example.com" then
+    fail("email was altered: " .. tostring(email))
+  end
+
+  local summary = jsonresume.get_escaped("basics.summary")
+  if summary:find("**", 1, true) or summary:find("*clean*", 1, true) then
+    fail("summary still contains markdown markers: " .. summary)
+  end
+  if not summary:find("reliable", 1, true) then
+    fail("summary lost bold text")
+  end
+  if not summary:find("foo\\_bar\\_baz", 1, true) then
+    fail("identifier underscores were stripped: " .. summary)
+  end
+  if not summary:find("example.dev", 1, true) then
+    fail("link text missing from summary")
+  end
+
+  local keyword = jsonresume.get_escaped("projects.1.keywords.2")
+  if keyword ~= "snake\\_case" then
+    fail("keyword was altered: " .. tostring(keyword))
+  end
+}
+
+\section*{Markdown Ignore Mode}
+
+Summary (markers removed): \jrget{basics.summary}
+
+Email: \jrget{basics.email}
+
+\renderresume
+
+\end{document}

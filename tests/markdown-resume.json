@@ -1,0 +1,36 @@
+{
+  "basics": {
+    "name": "Markdown Tester",
+    "label": "Engineer",
+    "email": "jane_doe_smith@example.com",
+    "summary": "Builds **reliable** systems with *clean* APIs and `LuaLaTeX` tooling. Identifier foo_bar_baz stays intact. Portfolio: [example.dev](https://example.dev/foo_bar)."
+  },
+  "work": [
+    {
+      "name": "Docs Co",
+      "position": "Developer",
+      "startDate": "2022-01",
+      "summary": "Implemented _content_ pipelines and improved **resume** generation.",
+      "highlights": [
+        "Added [public docs](https://docs.example.dev/a_b) with `CI` checks",
+        "Reduced build time by **40%**"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Resume Formatter",
+      "description": "Converts markdown notes like **bold**, _italics_, and `code` into polished PDFs.",
+      "highlights": [
+        "Supports [JSON Resume](https://jsonresume.org/)",
+        "Handles `inline` formatting safely"
+      ],
+      "keywords": [
+        "Lua",
+        "snake_case",
+        "JSON"
+      ],
+      "startDate": "2024-01"
+    }
+  ]
+}

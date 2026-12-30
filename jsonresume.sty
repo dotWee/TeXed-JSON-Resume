@@ -24,9 +24,12 @@
 % Strict mode flag
 \newif\ifjsonresume@strict
 \jsonresume@strictfalse
+\def\jsonresume@markdownmode{ignore}
 
 % Declare options
 \DeclareOption{strict}{\jsonresume@stricttrue}
+\DeclareOption{markdown=ignore}{\def\jsonresume@markdownmode{ignore}}
+\DeclareOption{markdown=render}{\def\jsonresume@markdownmode{render}}
 \DeclareOption*{\PackageWarning{jsonresume}{Unknown option '\CurrentOption'}}
 \ProcessOptions\relax
 
@@ -55,6 +58,8 @@
   \directlua{jsonresume.strict = true}
   \PackageInfo{jsonresume}{Strict validation mode enabled}
 \fi
+\directlua{jsonresume.markdown_mode = "\jsonresume@markdownmode"}
+\PackageInfo{jsonresume}{Markdown mode set to '\jsonresume@markdownmode'}
 
 %-------------------------------------------------------------------------------
 % Loading Commands

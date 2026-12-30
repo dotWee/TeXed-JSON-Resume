@@ -7,6 +7,7 @@ A minimal LuaLaTeX package for rendering [JSON Resume](https://jsonresume.org/) 
 - **Full JSON Resume Schema Support**: All 12 sections (basics, work, volunteer, education, awards, certificates, publications, skills, languages, interests, references, projects)
 - **Load from File or URL**: Local JSON files or remote URLs
 - **Schema Validation**: Strict mode warns about schema violations
+- **Markdown Text Handling**: Ignore markdown markers by default, or render basic inline markdown
 - **Clean FAANG-style Formatting**: Professional typography with no distracting design elements
 - **Customizable Section Titles**: Override default section headers
 
@@ -137,11 +138,36 @@ In strict mode, the package warns about:
 
 Warnings appear in the LaTeX log file and can be reviewed after compilation.
 
+### Markdown Mode
+
+Control how markdown-formatted text from JSON Resume prose fields is handled.
+Markdown is applied to `summary`, `description`, and `highlights` values.
+Names, emails, URLs, keywords, and other identifiers are left unchanged.
+
+```latex
+% Default behavior: strip markdown markers and render plain text
+\usepackage[markdown=ignore]{jsonresume}
+
+% Optional behavior: render basic inline markdown
+\usepackage[markdown=render]{jsonresume}
+```
+
+If no markdown option is specified, `markdown=ignore` is used.
+
+Supported inline markdown in `markdown=render` mode:
+
+- `**bold**` and `__bold__`
+- `*italic*` and `_italic_`
+- `` `code` ``
+- `[text](https://example.com)` links
+
+Underscore emphasis is ignored inside identifiers such as `snake_case`.
+
 ## Custom Layout Example
 
 ```latex
 \documentclass[11pt]{article}
-\usepackage[strict]{jsonresume}
+\usepackage[strict,markdown=render]{jsonresume}
 
 \begin{document}
 \resumefromfile{resume.json}

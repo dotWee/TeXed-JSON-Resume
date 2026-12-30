@@ -15,6 +15,7 @@
 *.lot
 *.bbl
 *.blg
+tests/*.pdf
 
 # Build artifacts
 dist/

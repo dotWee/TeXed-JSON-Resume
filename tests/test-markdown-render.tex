@@ -1,0 +1,61 @@
+% test-markdown-render.tex
+% Verify explicit markdown rendering mode
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\makeatletter
+\def\input@path{{../}}
+\makeatother
+\usepackage[markdown=render]{jsonresume}
+
+\begin{document}
+
+\resumefromfile{markdown-resume.json}
+
+\directlua{
+  local function fail(msg)
+    tex.error("Markdown render test failed: " .. msg)
+  end
+
+  local email = jsonresume.get_escaped("basics.email")
+  if email ~= "jane\\_doe\\_smith@example.com" then
+    fail("email was altered: " .. tostring(email))
+  end
+
+  local summary = jsonresume.get_escaped("basics.summary")
+  if not summary:find("\\textbf{reliable}", 1, true) then
+    fail("bold markdown was not rendered: " .. summary)
+  end
+  if not summary:find("\\textit{clean}", 1, true) then
+    fail("italic markdown was not rendered: " .. summary)
+  end
+  if not summary:find("\\texttt{LuaLaTeX}", 1, true) then
+    fail("code markdown was not rendered: " .. summary)
+  end
+  if not summary:find("\\href{https://example.dev/foo_bar}{example.dev}", 1, true) then
+    fail("link markdown was not rendered: " .. summary)
+  end
+  if not summary:find("foo\\_bar\\_baz", 1, true) then
+    fail("identifier underscores were treated as markdown: " .. summary)
+  end
+
+  local keyword = jsonresume.get_escaped("projects.1.keywords.2")
+  if keyword ~= "snake\\_case" then
+    fail("keyword was altered: " .. tostring(keyword))
+  end
+
+  local rendered_id = jsonresume.process_text("keep foo_bar_baz here")
+  if rendered_id ~= "keep foo\\_bar\\_baz here" then
+    fail("intra-word underscores were italicized: " .. rendered_id)
+  end
+}
+
+\section*{Markdown Render Mode}
+
+Summary (formatted): \jrget{basics.summary}
+
+Email: \jrget{basics.email}
+
+\renderresume
+
+\end{document}
