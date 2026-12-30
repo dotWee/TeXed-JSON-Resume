@@ -86,6 +86,8 @@ jobs:
             parskip
             fancyvrb
             microtype
+            psnfss
+            amsfonts
 
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y curl zip
@@ -95,11 +97,10 @@ jobs:
           lualatex --interaction=nonstopmode jsonresume-doc.tex || true
           lualatex --interaction=nonstopmode jsonresume-doc.tex || true
 
-      - name: Build example PDF
+      - name: Build example PDFs
         run: |
-          cd example
-          lualatex --shell-escape --interaction=nonstopmode jsonresume-example.tex || true
-          lualatex --shell-escape --interaction=nonstopmode jsonresume-example.tex || true
+          chmod +x scripts/build-examples.sh
+          ./scripts/build-examples.sh
 
       - name: Run tests
         run: |
@@ -119,7 +120,8 @@ jobs:
             dist/jsonresume.zip
             dist/jsonresume-ctan.zip
             jsonresume-doc.pdf
-            example/jsonresume-example.pdf
+            example/*.pdf
+          fail_on_unmatched_files: true
           body: |
             ## JSON Resume LaTeX Package v${{ steps.get_version.outputs.VERSION }}
           
@@ -132,7 +134,18 @@ jobs:
             - `jsonresume.zip` - Package files for manual installation
             - `jsonresume-ctan.zip` - CTAN submission package
             - `jsonresume-doc.pdf` - Package documentation
-            - `jsonresume-example.pdf` - Example output
+            - `jsonresume-example.pdf` - Default example output
+            - `jsonresume-academic.pdf` - Academic layout
+            - `jsonresume-branded.pdf` - Branded layout
+            - `jsonresume-compact.pdf` - Compact layout
+            - `jsonresume-creative.pdf` - Creative layout
+            - `jsonresume-executive.pdf` - Executive layout
+            - `jsonresume-human.pdf` - Human layout
+            - `jsonresume-minimal.pdf` - Minimal layout
+            - `jsonresume-modern.pdf` - Modern layout
+            - `jsonresume-sidebar.pdf` - Sidebar layout
+            - `jsonresume-technical.pdf` - Technical layout
+            - `jsonresume-timeline.pdf` - Timeline layout
             
             ### Installation
             

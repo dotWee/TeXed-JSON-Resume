@@ -73,7 +73,33 @@ lualatex --shell-escape yourfile.tex
 
 ### Advanced Example
 
-See the [example](./example/jsonresume-example.tex) for a more advanced example.
+See the [example](./example/jsonresume-example.tex) for a more advanced example. The compiled PDF from the latest release is available as [jsonresume-example.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-example.pdf).
+
+## Examples
+
+Each layout has a `.tex` source in [`example/`](./example/). Compiled PDFs are published with every GitHub release and always point at the latest release assets:
+
+| Layout | Source | Latest PDF |
+|--------|--------|------------|
+| Default | [jsonresume-example.tex](./example/jsonresume-example.tex) | [jsonresume-example.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-example.pdf) |
+| Academic | [jsonresume-academic.tex](./example/jsonresume-academic.tex) | [jsonresume-academic.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-academic.pdf) |
+| Branded | [jsonresume-branded.tex](./example/jsonresume-branded.tex) | [jsonresume-branded.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-branded.pdf) |
+| Compact | [jsonresume-compact.tex](./example/jsonresume-compact.tex) | [jsonresume-compact.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-compact.pdf) |
+| Creative | [jsonresume-creative.tex](./example/jsonresume-creative.tex) | [jsonresume-creative.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-creative.pdf) |
+| Executive | [jsonresume-executive.tex](./example/jsonresume-executive.tex) | [jsonresume-executive.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-executive.pdf) |
+| Human | [jsonresume-human.tex](./example/jsonresume-human.tex) | [jsonresume-human.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-human.pdf) |
+| Minimal | [jsonresume-minimal.tex](./example/jsonresume-minimal.tex) | [jsonresume-minimal.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-minimal.pdf) |
+| Modern | [jsonresume-modern.tex](./example/jsonresume-modern.tex) | [jsonresume-modern.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-modern.pdf) |
+| Sidebar | [jsonresume-sidebar.tex](./example/jsonresume-sidebar.tex) | [jsonresume-sidebar.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-sidebar.pdf) |
+| Technical | [jsonresume-technical.tex](./example/jsonresume-technical.tex) | [jsonresume-technical.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-technical.pdf) |
+| Timeline | [jsonresume-timeline.tex](./example/jsonresume-timeline.tex) | [jsonresume-timeline.pdf](https://github.com/dotWee/TeXed-JSON-Resume/releases/latest/download/jsonresume-timeline.pdf) |
+
+Compile any example locally with:
+
+```bash
+cd example
+lualatex --shell-escape jsonresume-example.tex
+```
 
 ## Commands
 
@@ -293,9 +319,9 @@ To add these secrets:
 
 4. The release workflow will automatically:
    - Run tests
-   - Build the example PDF
+   - Build the example PDFs
    - Create CTAN package
-   - Create a GitHub release with all artifacts
+   - Create a GitHub release with all artifacts, including the example PDFs
    - Submit the package to CTAN automatically
 
 ## Publishing to CTAN

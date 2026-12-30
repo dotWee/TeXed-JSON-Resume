@@ -16,6 +16,7 @@
 *.bbl
 *.blg
 tests/*.pdf
+example/*.pdf
 
 # Build artifacts
 dist/

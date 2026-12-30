@@ -57,12 +57,18 @@ if [ -f jsonresume-doc.pdf ]; then
     cp jsonresume-doc.pdf "$CTAN_DIR/"
 fi
 
-# Copy example
+# Copy example sources and any built PDFs
 mkdir -p "$CTAN_DIR/example"
-cp example/jsonresume-example.tex "$CTAN_DIR/example/"
-if [ -f example/jsonresume-example.pdf ]; then
-    cp example/jsonresume-example.pdf "$CTAN_DIR/example/"
+cp example/*.tex "$CTAN_DIR/example/"
+if [ -f example/resume.json ]; then
+    cp example/resume.json "$CTAN_DIR/example/"
 fi
+shopt -s nullglob
+example_pdfs=(example/*.pdf)
+if [ ${#example_pdfs[@]} -gt 0 ]; then
+    cp example/*.pdf "$CTAN_DIR/example/"
+fi
+shopt -u nullglob
 
 # Verify no hidden files are included
 echo "Verifying no hidden files in package..."

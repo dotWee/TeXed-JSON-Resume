@@ -634,6 +634,15 @@ function jsonresume.has(path)
     return jsonresume.get(path) ~= nil
 end
 
+-- Select the true or false branch of \jrifexists without splicing TeX into Lua
+function jsonresume.if_exists(path)
+    if jsonresume.has(path) then
+        tex.sprint("\\@firstoftwo")
+    else
+        tex.sprint("\\@secondoftwo")
+    end
+end
+
 -- Get the length of an array at path
 function jsonresume.count(path)
     local arr = jsonresume.get(path)

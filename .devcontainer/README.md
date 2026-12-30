@@ -20,7 +20,7 @@ LaTeX Workshop is configured to compile with LuaLaTeX and `--shell-escape`, whic
 
 ```bash
 cd tests && ./run-tests.sh
-cd example && lualatex --shell-escape jsonresume-example.tex
+./scripts/build-examples.sh
 lualatex jsonresume-doc.tex
 ./scripts/build-ctan.sh 1.0.2
 ```

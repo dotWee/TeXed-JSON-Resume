@@ -114,14 +114,11 @@
 }
 
 % Check if a path exists
-\NewDocumentCommand{\jrifexists}{mmm}{%
-  \directlua{
-    if jsonresume.has("\luaescapestring{#1}") then
-      tex.sprint([[\unexpanded{#2}]])
-    else
-      tex.sprint([[\unexpanded{#3}]])
-    end
-  }%
+\NewDocumentCommand{\jrifexists}{+m+m+m}{%
+  \begingroup
+  \makeatletter
+  \directlua{jsonresume.if_exists("\luaescapestring{#1}")}{#2}{#3}%
+  \endgroup
 }
 
 %-------------------------------------------------------------------------------
