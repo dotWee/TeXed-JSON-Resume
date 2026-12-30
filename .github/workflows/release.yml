@@ -176,7 +176,7 @@ jobs:
             update: "true"
             pkg: jsonresume
             version: ${{ steps.get_version.outputs.VERSION }}
-            announcement: ${{ steps.changelog.outputs.CHANGELOG }}
+            announcement: ${{ toJSON(steps.changelog.outputs.CHANGELOG) }}
             uploader: ${{ secrets.CTAN_UPLOADER_NAME }}
             email: ${{ secrets.CTAN_EMAIL }}
             bugtracker: ${{ github.server_url }}/${{ github.repository }}/issues

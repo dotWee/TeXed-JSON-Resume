@@ -22,7 +22,7 @@ LaTeX Workshop is configured to compile with LuaLaTeX and `--shell-escape`, whic
 cd tests && ./run-tests.sh
 ./scripts/build-examples.sh
 lualatex jsonresume-doc.tex
-./scripts/build-ctan.sh 1.0.2
+./scripts/build-ctan.sh 1.1.0
 ```
 
 Rebuild the container after changing files in `.devcontainer/`.
